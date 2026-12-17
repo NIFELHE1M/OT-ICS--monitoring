@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>OT IDS and Monitor</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #151b23;
+    --border: #262d38;
+    --text: #d7dde5;
+    --muted: #7b8794;
+    --accent: #3fb6a8;
+    --crit: #e5484d;
+    --high: #e58e26;
+    --med: #d4c93b;
+    --low: #6d9dc5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+  header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  nav {
+    display: flex;
+    gap: 4px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    padding: 12px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  nav button.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+  main { padding: 24px 28px; max-width: 1100px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .card h2 { font-size: 14px; margin: 0 0 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  input, select {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  button.action {
+    background: var(--accent);
+    border: none;
+    color: #06201c;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  button.action:hover { opacity: 0.9; }
+  button.action.stop { background: var(--crit); color: #2a0405; }
+  button.ghost {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .stats { display: flex; gap: 24px; margin-top: 14px; }
+  .stat { }
+  .stat .n { font-size: 22px; font-weight: 700; }
+  .stat .l { font-size: 12px; color: var(--muted); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; background: var(--muted); }
+  .status-dot.on { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; }
+  td { padding: 8px 6px; border-bottom: 1px solid #1c222b; }
+  .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+  .badge.critical { background: rgba(229,72,77,0.15); color: var(--crit); }
+  .badge.high { background: rgba(229,142,38,0.15); color: var(--high); }
+  .badge.medium { background: rgba(212,201,59,0.15); color: var(--med); }
+  .badge.low { background: rgba(109,157,197,0.15); color: var(--low); }
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 12px; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 13px; padding: 20px 0; text-align: center; }
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .pill { background: #0d1117; border: 1px solid var(--border); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>OT IDS and Monitor</h1>
+  </div>
+  <div class="row">
+    <span id="global-status" class="mono"><span class="status-dot"></span>idle</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-view="scan-view">1. Scan</button>
+  <button class="tab-btn" data-view="monitor-view">2. Monitor</button>
+</nav>
+
+<main>
+
+  <!-- SCAN VIEW -->
+  <div id="scan-view" class="view active">
+    <div class="card">
+      <h2>Run Baseline Scan</h2>
+      <div class="row">
+        <input id="scan-iface" placeholder="interface (e.g. eth1)" value="eth1">
+        <input id="scan-count" placeholder="packet count" value="200" type="number" style="width:110px">
+        <button class="action" id="scan-start">Start Scan</button>
+        <button class="action stop" id="scan-stop">Stop</button>
+        <button class="ghost" id="baseline-reset">Reset Baseline</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="scan-packets">0</div><div class="l">packets captured</div></div>
+        <div class="stat"><div class="n" id="scan-hosts">0</div><div class="l">known hosts</div></div>
+        <div class="stat"><div class="n" id="scan-status-text">stopped</div><div class="l">scan status</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Discovered Hosts (IPs)</h2>
+      <table id="hosts-table">
+        <thead><tr><th>IP</th><th>MAC(s)</th><th>First seen</th><th>Last seen</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="empty" id="hosts-empty">No hosts yet. Run a scan.</div>
+    </div>
+
+    <div class="card">
+      <h2>Known Ports</h2>
+      <div class="pill-grid" id="ports-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2>Modbus Writers</h2>
+      <div class="pill-grid" id="writers-grid"></div>
+      <div class="empty" id="writers-empty">No Modbus write commands observed yet.</div>
+    </div>
+  </div>
+
+  <!-- MONITOR VIEW -->
+  <div id="monitor-view" class="view">
+    <div class="card">
+      <h2>Run Detection</h2>
+      <div class="row">
+        <input id="mon-iface" placeholder="interface (e.g. eth1)" value="eth1">
+        <button class="action" id="mon-start">Start Monitoring</button>
+        <button class="action stop" id="mon-stop">Stop</button>
+        <button class="ghost" id="alerts-clear">Clear Alerts</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="mon-packets">0</div><div class="l">packets inspected</div></div>
+        <div class="stat"><div class="n" id="mon-alerts">0</div><div class="l">alerts raised</div></div>
+        <div class="stat"><div class="n" id="mon-status-text">stopped</div><div class="l">monitor status</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Alert Feed</h2>
+      <table id="alerts-table">
+        <thead><tr><th>Time</th><th>Severity</th><th>Rule</th><th>Message</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="empty" id="alerts-empty">No alerts yet.</div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// --- Tabs ---
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    $(btn.dataset.view).classList.add('active');
+  });
+});
+
+async function post(url, body) {
+  const res = await fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body||{})});
+  return res.json();
+}
+async function get(url) {
+  const res = await fetch(url);
+  return res.json();
+}
+
+// --- Scan controls ---
+$('scan-start').onclick = () => post('/api/scan/start', {iface: $('scan-iface').value, count: parseInt($('scan-count').value||200)});
+$('scan-stop').onclick = () => post('/api/scan/stop');
+$('baseline-reset').onclick = async () => { await post('/api/baseline/reset'); refreshBaseline(); };
+
+async function refreshScanStatus() {
+  const s = await get('/api/scan/status');
+  $('scan-packets').textContent = s.packets_seen;
+  $('scan-status-text').textContent = s.running ? 'running' : 'stopped';
+}
+
+async function refreshBaseline() {
+  const b = await get('/api/baseline');
+  const ips = Object.entries(b.ips || {});
+  $('scan-hosts').textContent = ips.length;
+
+  const tbody = document.querySelector('#hosts-table tbody');
+  tbody.innerHTML = '';
+  $('hosts-empty').style.display = ips.length ? 'none' : 'block';
+  ips.forEach(([ip, info]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono">${ip}</td><td class="mono">${(info.macs||[]).join(', ')||'-'}</td>
+      <td class="mono">${fmtTime(info.first_seen)}</td><td class="mono">${fmtTime(info.last_seen)}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const portsGrid = $('ports-grid');
+  portsGrid.innerHTML = '';
+  (b.ports || []).forEach(p => {
+    const s = document.createElement('span'); s.className = 'pill'; s.textContent = p; portsGrid.appendChild(s);
+  });
+
+  const writersGrid = $('writers-grid');
+  writersGrid.innerHTML = '';
+  const writers = b.modbus_writers || [];
+  $('writers-empty').style.display = writers.length ? 'none' : 'block';
+  writers.forEach(w => {
+    const s = document.createElement('span'); s.className = 'pill'; s.textContent = w; writersGrid.appendChild(s);
+  });
+}
+
+function fmtTime(ts) {
+  if (!ts) return '-';
+  return new Date(ts*1000).toLocaleTimeString();
+}
+
+// --- Monitor controls ---
+$('mon-start').onclick = () => post('/api/monitor/start', {iface: $('mon-iface').value});
+$('mon-stop').onclick = () => post('/api/monitor/stop');
+$('alerts-clear').onclick = async () => { await post('/api/alerts/clear'); refreshAlerts(); };
+
+async function refreshMonitorStatus() {
+  const s = await get('/api/monitor/status');
+  $('mon-packets').textContent = s.packets_seen;
+  $('mon-alerts').textContent = s.alerts_raised;
+  $('mon-status-text').textContent = s.running ? 'running' : 'stopped';
+
+  const dot = document.querySelector('#global-status .status-dot');
+  const label = document.getElementById('global-status');
+  if (s.running) { dot.classList.add('on'); label.lastChild.textContent = 'monitoring'; }
+  else { dot.classList.remove('on'); }
+}
+
+const SEV_ORDER = {critical: 0, high: 1, medium: 2, low: 3};
+
+async function refreshAlerts() {
+  const alerts = await get('/api/alerts?limit=200');
+  const tbody = document.querySelector('#alerts-table tbody');
+  tbody.innerHTML = '';
+  $('alerts-empty').style.display = alerts.length ? 'none' : 'block';
+  alerts.forEach(a => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td class="mono">${new Date(a.ts*1000).toLocaleTimeString()}</td>
+      <td><span class="badge ${a.severity}">${a.severity}</span></td>
+      <td class="mono">${a.rule}</td>
+      <td>${a.message}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+setInterval(() => { refreshScanStatus(); refreshBaseline(); refreshMonitorStatus(); refreshAlerts(); }, 2000);
+refreshScanStatus(); refreshBaseline(); refreshMonitorStatus(); refreshAlerts();
+</script>
+
+</body>
+</html>

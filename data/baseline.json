@@ -1,0 +1,132 @@
+{
+  "ips": {
+    "192.168.1.13": {
+      "macs": [
+        "08:00:27:78:c8:25"
+      ],
+      "first_seen": 1788280698.6397195,
+      "last_seen": 1788280713.1643066
+    },
+    "192.168.1.10": {
+      "macs": [
+        "08:00:27:08:b7:2e"
+      ],
+      "first_seen": 1788280698.6397195,
+      "last_seen": 1788280713.1643066
+    },
+    "192.168.1.11": {
+      "macs": [
+        "08:00:27:a0:30:ca"
+      ],
+      "first_seen": 1788280699.0241618,
+      "last_seen": 1788280713.0652235
+    }
+  },
+  "macs": [
+    "08:00:27:78:c8:25",
+    "08:00:27:08:b7:2e",
+    "08:00:27:a0:30:ca"
+  ],
+  "ports": [
+    34174,
+    8080,
+    54964,
+    502,
+    1880,
+    56990,
+    34186,
+    34196,
+    33512,
+    33526,
+    33534,
+    33546,
+    33554,
+    33562,
+    33574,
+    33586,
+    33592,
+    44790,
+    44798
+  ],
+  "talkers": {
+    "192.168.1.10:8080": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:34174": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.10:502": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.11:54964": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:56990": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.11:1880": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:34186": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:34196": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33512": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33526": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33534": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33546": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33554": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33562": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33574": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33586": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:33592": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:44790": {
+      "as_server": true,
+      "as_client": false
+    },
+    "192.168.1.13:44798": {
+      "as_server": true,
+      "as_client": false
+    }
+  },
+  "modbus_writers": [],
+  "created": 1788280696.819098,
+  "updated": 1788280713.1726303
+}
