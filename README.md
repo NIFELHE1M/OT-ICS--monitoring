@@ -4,6 +4,16 @@ A lightweight, web-based network monitoring and intrusion detection project deve
 
 The software formed one part of a larger lab setup: an HMI running Node-RED, a PLC and process simulator generating Modbus/TCP traffic, and a Kali Linux machine running this IDS and generating controlled test traffic.
 
+
+## TL;DR
+
+A baseline-driven IDS for Modbus/TCP networks. It learns which hosts, MAC addresses,
+ports, services and Modbus writers are normal, then alerts on deviations through a
+Flask dashboard. Evaluated in an isolated OT lab (Node-RED HMI, simulated PLC, Kali Linux).
+
+**Tested and detected:** unauthorized Modbus write requests, unknown IP addresses, unknown TCP ports. (implemented, see [Test results](#test-results))
+
+
 ## Project goals
 
 - Discover hosts, MAC addresses, TCP ports, and host/service pairings from observed traffic.
@@ -61,6 +71,21 @@ Use the **Monitor** tab to capture packets continuously on the selected interfac
 
 From Kali,we generate authorized test traffic in the isolated lab while monitoring is activity. For example, traffic from an unfamiliar source can exercise the new-IP rule, and a Modbus write from an IP not recorded as a baseline writer can exercise the unauthorized-write rule. We confirm that the dashboard reports the expected alert and review the stored alert record. I only did the testing within the lab.
 
+## Test results
+
+All tests were run from the Kali machine inside the isolated lab, with monitoring active
+and a baseline already collected.
+
+| Test | Traffic generated | Expected rule | Severity | Result |
+|---|---|---|---|---|
+| Unauthorized Modbus write | Modbus write request from an IP not in the baseline writers | `R4_UNAUTHORIZED_WRITE` | Critical | Detected |
+| Unknown host | Traffic from an IP absent from the baseline | `R1_NEW_IP` | High | Detected |
+| Unknown service port | Connection to a TCP port absent from the baseline | `R3_NEW_PORT` | Medium | Detected |
+| Unknown MAC address | n/a | `R2_NEW_MAC` | Medium | Detected |
+| New destination/port pairing | n/a | `R5_NEW_TALKER` | Low | Detected |
+
+Each detected alert was checked in the dashboard feed and in `data/alerts.jsonl`.
+
 ## Detection rules
 
 | Rule | Detection condition | Severity |
@@ -79,6 +104,26 @@ The Flask application serves the dashboard at `/` and provides JSON endpoints fo
 
 - **Scan** — start/stop baseline collection, inspect discovered hosts and ports, review Modbus writers, or reset the baseline.
 - **Monitor** — start/stop detection, view packet and alert counts, and inspect or clear recent alerts.
+
+## Limitations and future work
+
+**Limitations**
+- Detection is baseline-based: a legitimate change in the network raises alerts until the baseline is rebuilt.
+- The sensor sees only the traffic visible on its capture interface. Traffic it cannot see cannot be evaluated.
+- Detection works on addresses, ports and Modbus function codes. It does not analyze register values or process behavior.
+- The Flask server runs in debug mode and binds to `0.0.0.0`. It is intended for the isolated lab only.
+
+**Future work**
+- Measure detection rate and false positives over longer runs.
+- Add a baseline update workflow with human approval.
+- Forward alerts to a SIEM or a webhook, and add automated response (for example blocking a source) with human approval.
+- Add Modbus value-level checks (for example, writes outside expected register ranges).
+
+## Scope and responsible use
+
+This project was built and tested only in an isolated lab. All test traffic was generated
+against lab machines I was authorized to use. Do not run attack traffic against networks
+you do not own or have explicit permission to test.
 
 ## Requirements
 
