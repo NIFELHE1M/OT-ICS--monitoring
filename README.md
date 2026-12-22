@@ -45,9 +45,9 @@ flowchart LR
 | **HMI machine** | Runs Node-RED and acts as the human-machine interface for interacting with and observing the simulated process. |
 | **PLC / process simulator** | Provides the simulated industrial endpoint and Modbus/TCP communication used by the HMI and test environment. |
 | **Kali Linux machine** | Hosts this project, captures traffic visible to its selected network interface, serves the web dashboard, and generates controlled test traffic to evaluate detections. |
-| **OT lab network** | Connects the lab machines. The IDS is able to observe the relevant traffic by using the promecuous mode that make every packet on the network prone to be captured and listened on. |
+| **OT lab network** | Connects the lab machines. The IDS observes the relevant traffic using promiscuous mode, which lets the capture interface receive packets that are visible on the network segment but not addressed to it. |
 
-The diagram describes the lab arrangement at a functional level. The software does not configure Node-RED, the PLC, the simulator, or network mirroring; those are provided by the lab environment. Configure the capture interface (the UI defaults to `eth1`) to match the interface that can see the traffic under study.
+The diagram describes the lab arrangement at a functional level. The software does not configure Node-RED, the PLC, the simulator, or network mirroring; those are provided by the lab environment. Configure the capture interface (the UI defaults to `eth1`) to match the interface that can see the traffic under study. Promiscuous mode only exposes traffic that the switch or virtual switch delivers to the capture interface. On a switched network this requires port mirroring (SPAN) or a virtual switch configured to allow promiscuous mode.
 
 ## How the project works
 
@@ -69,7 +69,7 @@ Use the **Monitor** tab to capture packets continuously on the selected interfac
 
 ### 3. Controlled security testing
 
-From Kali,we generate authorized test traffic in the isolated lab while monitoring is activity. For example, traffic from an unfamiliar source can exercise the new-IP rule, and a Modbus write from an IP not recorded as a baseline writer can exercise the unauthorized-write rule. We confirm that the dashboard reports the expected alert and review the stored alert record. I only did the testing within the lab.
+From Kali, I generate authorized test traffic in the isolated lab while monitoring is active. For example, traffic from an unfamiliar source can exercise the new-IP rule, and a Modbus write from an IP not recorded as a baseline writer can exercise the unauthorized-write rule. I confirm that the dashboard reports the expected alert and review the stored alert record.
 
 ## Test results
 
@@ -135,8 +135,8 @@ you do not own or have explicit permission to test.
 ## Setup and run
 
 ```bash
-git clone <repository-url>
-cd ot_lab_monitor
+git clone https://github.com/NIFELHE1M/OT-ICS--monitoring.git
+cd OT-ICS--monitoring
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
